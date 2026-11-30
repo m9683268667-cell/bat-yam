@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru" class="nojs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Бат-Ям: квартиры</title>
+<style>
+/* VOICE: рабочий список для обзвона, спокойный, крупный под палец
+   IDEA: блокнот маклера — карточка на квартиру, звонок одним нажатием
+   PICTURE: сам список карточек с большой кнопкой звонка
+   COLOUR and TYPE: бирюза моря #0e7c86 на светлом песке; ночь — тёмная бирюза; системный шрифт
+   LAYOUT: одна колонка на телефоне, кнопки во всю ширину; две колонки на широком экране */
+:root{--bg:#f4f1ea;--card:#fff;--ink:#14262a;--mut:#5f6f71;--line:#e2ddd2;--sea:#0e7c86;--sea2:#e1f2f2;--ok:#1d7a45;--okb:#e2f3e8;--warn:#8a5a00;--warnb:#fbf0d9;--no:#b23a3a;--nob:#f8e4e4;--blu:#2459a6;--blub:#e3ecf8;--y2:#ff6b2c}
+html.dark{--bg:#0f1a1c;--card:#17282c;--ink:#e6efee;--mut:#9fb2b4;--line:#283e42;--sea:#1f8f99;--sea2:#1b3b3f;--ok:#2e9a5c;--okb:#173523;--warn:#e7b75a;--warnb:#3a2c10;--no:#ec8c8c;--nob:#3d1c1c;--blu:#8ab4f0;--blub:#1b2a42;--y2:#e85d20}
+html.dark .f.lift,html.dark .own.o{color:#7fdca4}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+header{background:var(--sea);color:#fff;padding:16px 14px 14px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+h1{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:700}
+.sub{font-size:14px;margin:0;opacity:.92}
+.theme{flex:none;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;min-height:42px}
+.note{margin:10px 14px 0;padding:10px 12px;border-radius:10px;background:var(--warnb);color:var(--warn);font-size:15px}
+html:not(.nojs) .note{display:none}
+html.nojs .js{display:none!important}
+.bar{padding:10px 14px 4px;display:grid;gap:8px;max-width:1300px;margin:0 auto}
+.chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:15px;min-height:42px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.chip b{margin-left:5px;font-weight:600;opacity:.75}
+.sels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+select{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 6px;min-height:44px}
+.count{font-size:14px;color:var(--mut);margin:2px 0 0}
+main{padding:8px 10px 30px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));max-width:1300px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:9px}
+.card.is-no{opacity:.55}
+.card[hidden]{display:none}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.addr{font-size:21px;line-height:1.2;margin:0;font-weight:700}
+.hid{font-size:14px;font-weight:400;color:var(--mut)}
+.price{font-size:21px;font-weight:700;white-space:nowrap;color:var(--sea)}
+html.dark .price{color:#5fd0d8}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.f,.own{border-radius:8px;padding:4px 9px;font-size:15px;white-space:nowrap;background:var(--sea2)}
+.f.lift{background:var(--okb);color:var(--ok)}.f.nolift{background:var(--warnb);color:var(--warn)}
+.own{font-weight:700}.own.o{background:var(--okb);color:var(--ok)}.own.a{background:var(--blub);color:var(--blu)}
+.meta,.who{font-size:14px;color:var(--mut);margin:0}
+.feat{font-size:16px;margin:0}
+.flag{font-size:14px;background:var(--warnb);color:var(--warn);border-radius:8px;padding:7px 9px;margin:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;text-decoration:none;font-weight:600;font-size:16px;border:1px solid var(--line);color:var(--ink);background:var(--card);text-align:center;padding:6px 10px}
+.btn svg{width:20px;height:20px;flex:none}
+.call{background:var(--ok);border-color:var(--ok);color:#fff;font-size:17px}
+.call b{white-space:nowrap}
+.call.alt{background:var(--card);color:var(--ok);border:1.5px solid var(--ok)}
+.call small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.y2{background:var(--y2);border-color:var(--y2);color:#fff}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.st button{font:inherit;font-size:15px;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:10px;padding:8px;min-height:44px}
+.st button[aria-pressed=true][data-v=called]{background:var(--blub);color:var(--blu);border-color:var(--blu);font-weight:600}
+.st button[aria-pressed=true][data-v=noans]{background:var(--warnb);color:var(--warn);border-color:var(--warn);font-weight:600}
+.st button[aria-pressed=true][data-v=view]{background:var(--okb);color:var(--ok);border-color:var(--ok);font-weight:600}
+.st button[aria-pressed=true][data-v=no]{background:var(--nob);color:var(--no);border-color:var(--no);font-weight:600}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);color:var(--ink);min-height:46px;resize:vertical}
+.when{font-size:13px;color:var(--mut)}.when:empty{display:none}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+footer{padding:0 14px 40px;color:var(--mut);font-size:14px;max-width:1300px;margin:0 auto}
+footer button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:46px;margin:0 6px 8px 0}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px 0}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Бат-Ям: 3–4 комнаты, от&nbsp;75&nbsp;м²</h1>
+<p class="sub">39 квартир на долгий срок с Yad2, проверено 30.11.2026 · хозяин 22 · агентство 17</p></div>
+<button class="theme js" id="theme" type="button">Ночь</button>
+</header>
+<p class="note">Звонок и ссылки работают и здесь. Отметки «звонили» и фильтры включатся, если открыть файл в браузере (Chrome или Safari).</p>
+<div class="bar js">
+<div class="chips" id="stf"></div>
+<div class="sels">
+<select id="street" aria-label="Улица"><option value="all">Все улицы</option><option value="Анна Франк">Анна Франк</option><option value="Арешет">Арешет</option><option value="Даниэль">Даниэль</option><option value="Каценельсон">Каценельсон</option><option value="Римон">Римон</option><option value="Хашмонаим">Хашмонаим</option></select>
+<select id="who" aria-label="Кто сдаёт"><option value="all">Все сдающие</option><option value="o">Хозяин</option><option value="a">Агентство</option></select>
+<select id="sort" aria-label="Сортировка"><option value="pr">Дешевле</option><option value="m2">Больше м²</option><option value="fl">Ниже этаж</option></select>
+</div>
+<p class="count" id="count"></p>
+</div>
+<main id="list">
+<article class="card" data-t="1f0ii0dx" data-st="Даниэль" data-ag="a" data-pr="4000" data-m2="80" data-fl="2">
+<div class="top"><h2 class="addr">Даниэль <span class="hid">(№ скрыт)</span></h2><div class="price">4 000 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">80 м²</span><span class="f">2 эт. из 2</span><span class="f nolift">без лифта</span></div>
+<p class="meta">Центр · После ремонта · заезд 17.11</p>
+<p class="feat">Большая, окна на улицу; рядом лёгкое метро; долгосрочный</p>
+<p class="who">агентство «Абекасис Сивон»</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/1f0ii0dx" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/1f0ii0dx" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%93%D7%A0%D7%99%D7%90%D7%9C%20%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="j6q3xffe" data-st="Даниэль" data-ag="a" data-pr="4200" data-m2="87" data-fl="1">
+<div class="top"><h2 class="addr">Даниэль 19</h2><div class="price">4 200 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">87 м²</span><span class="f">1 эт. из 3</span><span class="f nolift">без лифта</span></div>
+<p class="meta">Центр · После ремонта · заезд сразу</p>
+<p class="feat">Угловая, большая; кондиционеры во всех комнатах; балкон; долгосрочный</p>
+<p class="who">агентство, Гай</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/j6q3xffe" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/j6q3xffe" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%93%D7%A0%D7%99%D7%90%D7%9C%2019%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="50gtkm1c" data-st="Арешет" data-ag="o" data-pr="4300" data-m2="80" data-fl="1">
+<div class="top"><h2 class="addr">Арешет 4</h2><div class="price">4 300 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">80 м²</span><span class="f">1 эт. из 3</span><span class="f nolift">без лифта</span></div>
+<p class="meta">Центр · Хорошее · заезд 14.11</p>
+<p class="feat">Рядом магазины и транспорт; парковка в тапу</p>
+<p class="who">хозяйка Эстер</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/50gtkm1c" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/50gtkm1c" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%94%D7%A8%D7%A9%D7%AA%204%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="5btlnc4e" data-st="Анна Франк" data-ag="o" data-pr="4350" data-m2="75" data-fl="1">
+<div class="top"><h2 class="addr">Анна Франк 2</h2><div class="price">4 350 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">75 м²</span><span class="f">1 эт. из 8</span><span class="f lift">лифт</span></div>
+<p class="meta">Юго-Восток · Хорошее · заезд 10.12</p>
+<p class="feat">Светлая, тихая; без посредников; балкон; парковка; долгосрочный. Цена снижена с 4 700</p>
+<p class="who">хозяин Шауль</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/5btlnc4e" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/5btlnc4e" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%90%D7%A0%D7%94%20%D7%A4%D7%A8%D7%A0%D7%A7%202%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="p59drj49" data-st="Хашмонаим" data-ag="a" data-pr="4800" data-m2="75" data-fl="1">
+<div class="top"><h2 class="addr">Хашмонаим 38</h2><div class="price">4 800 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">75 м²</span><span class="f">1 эт. из 4</span><span class="f nolift">без лифта</span></div>
+<p class="meta">Центр · После ремонта · заезд сразу</p>
+<p class="feat">3 комнаты + полукомната; 2 санузла; стоянка напротив. Цена снижена с 5 300</p>
+<p class="who">агентство, Шай</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/p59drj49" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/p59drj49" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%94%D7%97%D7%A9%D7%9E%D7%95%D7%A0%D7%90%D7%99%D7%9D%2038%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="p69adkh9" data-st="Анна Франк" data-ag="o" data-pr="4800" data-m2="75" data-fl="6">
+<div class="top"><h2 class="addr">Анна Франк 4</h2><div class="price">4 800 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">75 м²</span><span class="f">6 эт. из 8</span><span class="f lift">лифт</span></div>
+<p class="meta">Юго-Восток · Хорошее · заезд 23.11</p>
+<p class="feat">Окна во двор; кондиционеры; большая кухня; 2 парковки; балкон; долгосрочный</p>
+<p class="who">хозяин Барух</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/p69adkh9" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/p69adkh9" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%90%D7%A0%D7%94%20%D7%A4%D7%A8%D7%A0%D7%A7%204%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="pkrxmu4x" data-st="Каценельсон" data-ag="o" data-pr="5500" data-m2="85" data-fl="1">
+<div class="top"><h2 class="addr">Каценельсон 64</h2><div class="price">5 500 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">4 комн.</span><span class="f">85 м²</span><span class="f">1 эт. из 7</span><span class="f lift">лифт</span></div>
+<p class="meta">Центр · После ремонта · заезд 20.11</p>
+<p class="feat">Светлая, просторная, ММД; рядом лёгкое метро. Цена снижена с 5 900</p>
+<p class="who">хозяин Шай</p>
+<a class="btn call" href="tel:0737546004"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Позвонить <b>073-7546004</b></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/pkrxmu4x" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2064%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="f5gqi0hg" data-st="Римон" data-ag="a" data-pr="5500" data-m2="80" data-fl="2">
+<div class="top"><h2 class="addr">Римон <span class="hid">(№ скрыт)</span></h2><div class="price">5 500 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3,5 комн.</span><span class="f">80 м²</span><span class="f">2 эт. из 3</span><span class="f nolift">без лифта</span></div>
+<p class="meta">Центр · После ремонта · заезд сразу</p>
+<p class="feat">Рядом сад Победы; тихая, чистая; долгосрочный</p>
+<p class="who">агентство, Натали</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/f5gqi0hg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/f5gqi0hg" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%A8%D7%99%D7%9E%D7%95%D7%9F%20%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="svz5cc3z" data-st="Даниэль" data-ag="o" data-pr="5900" data-m2="100" data-fl="2">
+<div class="top"><h2 class="addr">Даниэль 40</h2><div class="price">5 900 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">4 комн.</span><span class="f">100 м²</span><span class="f">2 эт. из 3</span><span class="f nolift">без лифта</span></div>
+<p class="meta">Центр · После ремонта · заезд 14.11</p>
+<p class="feat">Без мебели; окна на 2 стороны; парковка в тапу; 2 балкона; долгосрочный. Цена снижена с 6 300</p>
+<p class="who">хозяин Янив</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/svz5cc3z" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/svz5cc3z" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%93%D7%A0%D7%99%D7%90%D7%9C%2040%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="fx6t9yua" data-st="Римон" data-ag="o" data-pr="5900" data-m2="85" data-fl="2">
+<div class="top"><h2 class="addr">Римон 7</h2><div class="price">5 900 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">85 м²</span><span class="f">2 эт. из 3</span><span class="f nolift">без лифта</span></div>
+<p class="meta">Центр · После ремонта · заезд 05.11</p>
+<p class="feat">Светлая, тихая; огромные комнаты + гардеробная; парковка; долгосрочный</p>
+<p class="who">хозяйка Дина</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/fx6t9yua" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/fx6t9yua" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%A8%D7%99%D7%9E%D7%95%D7%9F%207%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="ziy1trcv" data-st="Даниэль" data-ag="o" data-pr="6000" data-m2="95" data-fl="4">
+<div class="top"><h2 class="addr">Даниэль 52</h2><div class="price">6 000 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">4 комн.</span><span class="f">95 м²</span><span class="f">4 эт. из 4</span><span class="f lift">лифт</span></div>
+<p class="meta">Центр · После ремонта · заезд 23.11</p>
+<p class="feat">Полный ремонт: новые кухня, ванная, кондиционеры; парковка</p><p class="flag">Лифт в 4-этажном доме — уточнить при звонке</p>
+<p class="who">хозяин Илан</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/ziy1trcv" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/ziy1trcv" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%93%D7%A0%D7%99%D7%90%D7%9C%2052%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="30l58jwt" data-st="Анна Франк" data-ag="o" data-pr="6000" data-m2="75" data-fl="7">
+<div class="top"><h2 class="addr">Анна Франк 2</h2><div class="price">6 000 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">75 м²</span><span class="f">7 эт. из 8</span><span class="f lift">лифт</span></div>
+<p class="meta">Юго-Восток · Хорошее · заезд 20.11</p>
+<p class="feat">Тихий район; просторные комнаты</p>
+<p class="who">хозяйка Эти</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/30l58jwt" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/30l58jwt" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%90%D7%A0%D7%94%20%D7%A4%D7%A8%D7%A0%D7%A7%202%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="s9izx7bt" data-st="Арешет" data-ag="a" data-pr="6200" data-m2="100" data-fl="1">
+<div class="top"><h2 class="addr">Арешет <span class="hid">(№ скрыт)</span></h2><div class="price">6 200 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">4 комн.</span><span class="f">100 м²</span><span class="f">1 эт. из 4</span><span class="f lift">лифт</span></div>
+<p class="meta">Центр · После ремонта · заезд 01.12</p>
+<p class="feat">Тихая внутренняя улица; парковка в тапу; 2 санузла; долгосрочный</p>
+<p class="who">агентство, Рои Левкович</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/s9izx7bt" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/s9izx7bt" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%94%D7%A8%D7%A9%D7%AA%20%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="3bss2uik" data-st="Каценельсон" data-ag="a" data-pr="6300" data-m2="90" data-fl="3">
+<div class="top"><h2 class="addr">Каценельсон <span class="hid">(№ скрыт)</span></h2><div class="price">6 300 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">90 м²</span><span class="f">3 эт. из 27</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая, уже жили · заезд 31.12</p>
+<p class="feat">Проект The Five; вид на восток; ММД; парковка</p><p class="flag">Метраж в карточке с балконом: 75 м² + 14 м² балкон</p>
+<p class="who">агентство «Инфинити», Идан Логаси</p>
+<a class="btn call" href="tel:0554525342"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Позвонить <b>055-4525342</b></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/3bss2uik" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%20%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="eg09xzw5" data-st="Каценельсон" data-ag="o" data-pr="6500" data-m2="110" data-fl="3">
+<div class="top"><h2 class="addr">Каценельсон 66</h2><div class="price">6 500 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">4 комн.</span><span class="f">110 м²</span><span class="f">3 эт. из 4</span><span class="f lift">лифт</span></div>
+<p class="meta">Центр · После ремонта · заезд 01.11</p>
+<p class="feat">Остаются двуспальная кровать и диван; парковка</p>
+<p class="who">хозяйка Мирьям</p>
+<a class="btn call" href="tel:0737817540"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Позвонить <b>073-7817540</b></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/eg09xzw5" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2066%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="4oj6h3uq" data-st="Каценельсон" data-ag="o" data-pr="6500" data-m2="85" data-fl="5">
+<div class="top"><h2 class="addr">Каценельсон 47</h2><div class="price">6 500 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">85 м²</span><span class="f">5 эт. из 27</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая от застройщика · заезд 01.01</p>
+<p class="feat">Проект The Five; окна на восток; ММД; парковка</p><p class="flag">Метраж в карточке с балконом: 75 м² + 14 м² балкон</p>
+<p class="who">хозяйка Моран</p>
+<a class="btn call" href="tel:0737584195"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Позвонить <b>073-7584195</b></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/4oj6h3uq" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2047%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="giscax9d" data-st="Каценельсон" data-ag="a" data-pr="6500" data-m2="82" data-fl="6">
+<div class="top"><h2 class="addr">Каценельсон 41</h2><div class="price">6 500 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">82 м²</span><span class="f">6 эт. из 20</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая, уже жили · заезд 15.11</p>
+<p class="feat">Светлая; большой балкон; мини-центральный кондиционер; ММД; подземная парковка</p>
+<p class="who">агентство «Хагит недвиж.», Хагит Хазан</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/giscax9d" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/giscax9d" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2041%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="tgndwpxk" data-st="Даниэль" data-ag="a" data-pr="6500" data-m2="95" data-fl="1">
+<div class="top"><h2 class="addr">Даниэль 3</h2><div class="price">6 500 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">95 м²</span><span class="f">1 эт. из 7</span><span class="f lift">лифт</span></div>
+<p class="meta">Ницана · Новая от застройщика · заезд 15.11</p>
+<p class="feat">Рядом лёгкое метро, пешком до моря; ММД; балкон; парковка</p>
+<p class="who">агентство, Эли Махлуф</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/tgndwpxk" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/tgndwpxk" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%93%D7%A0%D7%99%D7%90%D7%9C%203%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="xxlql2bw" data-st="Арешет" data-ag="o" data-pr="6500" data-m2="99" data-fl="1">
+<div class="top"><h2 class="addr">Арешет 6</h2><div class="price">6 500 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">4 комн.</span><span class="f">99 м²</span><span class="f">1 эт. из 3</span><span class="f lift">лифт</span></div>
+<p class="meta">Центр · Хорошее · заезд 15.11</p>
+<p class="feat">Тихая улица; крытая парковка; рядом метро; без посредников; долгосрочный</p>
+<p class="who">хозяин Авраам Хангали</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/xxlql2bw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/xxlql2bw" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%94%D7%A8%D7%A9%D7%AA%206%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="237si4v9" data-st="Анна Франк" data-ag="o" data-pr="6500" data-m2="99" data-fl="7">
+<div class="top"><h2 class="addr">Анна Франк 30</h2><div class="price">6 500 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3,5 комн.</span><span class="f">99 м²</span><span class="f">7 эт. из 8</span><span class="f lift">лифт</span></div>
+<p class="meta">Юго-Восток · Хорошее · заезд 01.01</p>
+<p class="feat">Тихо; парковка; 2 лифта; балкон</p><p class="flag">В тексте 80 м² (в карточке 99)</p>
+<p class="who">хозяйка Тамар</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/237si4v9" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/237si4v9" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%90%D7%A0%D7%94%20%D7%A4%D7%A8%D7%A0%D7%A7%2030%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="nxd15ke3" data-st="Каценельсон" data-ag="a" data-pr="6600" data-m2="110" data-fl="1">
+<div class="top"><h2 class="addr">Каценельсон 1</h2><div class="price">6 600 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">4 комн.</span><span class="f">110 м²</span><span class="f">1 эт. из 4</span><span class="f lift">лифт</span></div>
+<p class="meta">Ницана · После ремонта · заезд 09.11</p>
+<p class="feat">2 санузла; кондиционеры в каждой комнате; парковка в тапу</p>
+<p class="who">агентство «Армон», Артур Полтов</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/nxd15ke3" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/nxd15ke3" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%201%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="5890bdse" data-st="Каценельсон" data-ag="a" data-pr="6600" data-m2="90" data-fl="6">
+<div class="top"><h2 class="addr">Каценельсон 45</h2><div class="price">6 600 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">90 м²</span><span class="f">6 эт. из 27</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая от застройщика · заезд 16.11</p>
+<p class="feat">Проект The Five; вид на восток; светлая; ММД; парковка. Цена снижена с 6 850</p><p class="flag">Метраж в карточке с балконом: ≈78 м² + балкон</p>
+<p class="who">агентство «Мишоль ха-Надлан», Малос Мену</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/5890bdse" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/5890bdse" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2045%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="j93cfrti" data-st="Каценельсон" data-ag="a" data-pr="6700" data-m2="89" data-fl="9">
+<div class="top"><h2 class="addr">Каценельсон 41</h2><div class="price">6 700 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">89 м²</span><span class="f">9 эт. из 27</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая от застройщика · заезд 18.11</p>
+<p class="feat">Светлая; паркет «ёлочкой»; духовка и варочная; ММД; парковка. Цена снижена с 7 000</p>
+<p class="who">агентство «Недвиж. Бат-Ям», Элия Леви</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/j93cfrti" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/j93cfrti" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2041%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="hpzr29t4" data-st="Хашмонаим" data-ag="o" data-pr="6732" data-m2="117" data-fl="4">
+<div class="top"><h2 class="addr">Хашмонаим 7</h2><div class="price">6 732 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">4 комн.</span><span class="f">117 м²</span><span class="f">4 эт. из 6</span><span class="f lift">лифт</span></div>
+<p class="meta">Центр · После ремонта · заезд 15.12</p>
+<p class="feat">Бутик-дом; солнечный балкон 12 м²; большой ММД; мастер-спальня; парковка; долгосрочный</p>
+<p class="who">хозяйка Лана</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/hpzr29t4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/hpzr29t4" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%94%D7%97%D7%A9%D7%9E%D7%95%D7%A0%D7%90%D7%99%D7%9D%207%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="gddgbrff" data-st="Каценельсон" data-ag="a" data-pr="6800" data-m2="85" data-fl="7">
+<div class="top"><h2 class="addr">Каценельсон 35</h2><div class="price">6 800 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">85 м²</span><span class="f">7 эт. из 9</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая от застройщика · заезд 11.11</p>
+<p class="feat">Светлая, вид на море; ММД; склад; подземная парковка</p><p class="flag">В тексте ≈73 м² — меньше вашего минимума 75</p>
+<p class="who">агентство «Мишоль ха-Надлан», Малос Мену</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/gddgbrff" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/gddgbrff" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2035%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="o1s9158m" data-st="Каценельсон" data-ag="o" data-pr="6800" data-m2="87" data-fl="4">
+<div class="top"><h2 class="addr">Каценельсон 49</h2><div class="price">6 800 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">87 м²</span><span class="f">4 эт. из 27</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая от застройщика · заезд 10.01</p>
+<p class="feat">Проект The 5; ММД; склад; парковка; долгосрочный</p>
+<p class="who">хозяин Цахи</p>
+<a class="btn call" href="tel:0554345388"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Позвонить <b>055-4345388</b></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/o1s9158m" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2049%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="vp1r3m2i" data-st="Каценельсон" data-ag="o" data-pr="6800" data-m2="88" data-fl="7">
+<div class="top"><h2 class="addr">Каценельсон 31</h2><div class="price">6 800 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">88 м²</span><span class="f">7 эт. из 28</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая от застройщика · заезд 03.01</p>
+<p class="feat">Проект The 5; открытый вид; ММД; парковка; долгосрочный. В шаббат номер скрыт</p><p class="flag">Метраж в карточке с балконом: 77 м² + 11 м² балкон</p>
+<p class="who">хозяин Ури</p>
+<a class="btn call" href="tel:0554398469"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Позвонить <b>055-4398469</b></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/vp1r3m2i" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2031%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="oscf0mnw" data-st="Каценельсон" data-ag="o" data-pr="6900" data-m2="89" data-fl="1">
+<div class="top"><h2 class="addr">Каценельсон 41</h2><div class="price">6 900 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">89 м²</span><span class="f">1 эт. из 27</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая от застройщика · заезд 10.11</p>
+<p class="feat">Проект The Five; улучшенная кухня; склад; парковка; есть опция по сроку аренды. Цена снижена с 7 200. В шаббат номер скрыт</p>
+<p class="who">хозяин Ядин</p>
+<a class="btn call" href="tel:0522381431"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Позвонить <b>052-2381431</b></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/oscf0mnw" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2041%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="zv19f7ql" data-st="Даниэль" data-ag="a" data-pr="6950" data-m2="110" data-fl="2">
+<div class="top"><h2 class="addr">Даниэль 3</h2><div class="price">6 950 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">4 комн.</span><span class="f">110 м²</span><span class="f">2 эт. из 7</span><span class="f lift">лифт</span></div>
+<p class="meta">Ницана · Новая от застройщика · заезд сразу</p>
+<p class="feat">Тихая; рядом метро и море; ММД; балкон; парковка; долгосрочный. Цена снижена с 7 200</p>
+<p class="who">агентство, Эли Махлуф</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/zv19f7ql" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/zv19f7ql" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%93%D7%A0%D7%99%D7%90%D7%9C%203%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="o1sgu0w5" data-st="Каценельсон" data-ag="a" data-pr="7000" data-m2="88" data-fl="7">
+<div class="top"><h2 class="addr">Каценельсон <span class="hid">(№ скрыт)</span></h2><div class="price">7 000 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">3 комн.</span><span class="f">88 м²</span><span class="f">7 эт. из 20</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая · заезд 04.11</p>
+<p class="feat">Светлая, тихая; ММД; парковка; долгосрочный. Цена снижена с 7 200</p>
+<p class="who">агентство «Панци», Ольга</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/o1sgu0w5" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/o1sgu0w5" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%20%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="jn9r0fhi" data-st="Даниэль" data-ag="o" data-pr="7000" data-m2="80" data-fl="6">
+<div class="top"><h2 class="addr">Даниэль 3</h2><div class="price">7 000 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">80 м²</span><span class="f">6 эт. из 9</span><span class="f lift">лифт</span></div>
+<p class="meta">Ницана · Новая, уже жили · заезд 15.12</p>
+<p class="feat">Заселена 9 мес. назад; крытая парковка в тапу; вид из всех комнат; ММД</p>
+<p class="who">хозяин Рои</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/jn9r0fhi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/jn9r0fhi" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%93%D7%A0%D7%99%D7%90%D7%9C%203%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="wmyevu48" data-st="Арешет" data-ag="o" data-pr="7000" data-m2="86" data-fl="6">
+<div class="top"><h2 class="addr">Арешет 17</h2><div class="price">7 000 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">86 м²</span><span class="f">6 эт. из 7</span><span class="f lift">лифт</span></div>
+<p class="meta">Центр · Новая, уже жили · заезд 10.11</p>
+<p class="feat">Очень светлая; тихая улица; дом после ТАМА 38; ММД</p>
+<p class="who">хозяйка Дикла</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/wmyevu48" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/wmyevu48" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%94%D7%A8%D7%A9%D7%AA%2017%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="5pad8o4s" data-st="Анна Франк" data-ag="a" data-pr="7000" data-m2="101" data-fl="5">
+<div class="top"><h2 class="addr">Анна Франк 35</h2><div class="price">7 000 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">4 комн.</span><span class="f">101 м²</span><span class="f">5 эт. из 7</span><span class="f lift">лифт</span></div>
+<p class="meta">Бабов · После ремонта · заезд 02.11</p>
+<p class="feat">Можно договор на 3 года; родительский блок; ММД; балкон; парковка в тапу. Цена снижена с 7 500</p>
+<p class="who">агентство, Шай</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/5pad8o4s" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/5pad8o4s" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%90%D7%A0%D7%94%20%D7%A4%D7%A8%D7%A0%D7%A7%2035%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="wxzez7u4" data-st="Каценельсон" data-ag="a" data-pr="7100" data-m2="92" data-fl="3">
+<div class="top"><h2 class="addr">Каценельсон 39</h2><div class="price">7 100 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">4 комн.</span><span class="f">92 м²</span><span class="f">3 эт. из 9</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая от застройщика · заезд сразу</p>
+<p class="feat">Проект Green Side; ММД; парковка</p>
+<p class="who">агентство «Дирот Лев ха-Ир», Лев Бен-Йосеф</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/wxzez7u4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/wxzez7u4" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2039%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="urqusqc4" data-st="Анна Франк" data-ag="o" data-pr="7100" data-m2="97" data-fl="2">
+<div class="top"><h2 class="addr">Анна Франк 37</h2><div class="price">7 100 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">4 комн.</span><span class="f">97 м²</span><span class="f">2 эт. из 7</span><span class="f lift">лифт</span></div>
+<p class="meta">Бабов · После ремонта · заезд 01.12</p>
+<p class="feat">≈84 м² + солнечный балкон 12,9 м²; лифт поставлен ≈3 года назад; ММД</p>
+<p class="who">хозяин Шмуэль</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/urqusqc4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/urqusqc4" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%90%D7%A0%D7%94%20%D7%A4%D7%A8%D7%A0%D7%A7%2037%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="bzn7svp7" data-st="Каценельсон" data-ag="o" data-pr="7500" data-m2="120" data-fl="5">
+<div class="top"><h2 class="addr">Каценельсон 35</h2><div class="price">7 500 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">4 комн.</span><span class="f">120 м²</span><span class="f">5 эт. из 9</span><span class="f lift">лифт</span></div>
+<p class="meta">Рамат-Йосеф · Новая от застройщика · заезд 10.01</p>
+<p class="feat">Проект Green Side; большая спальня; ММД; парковка; долгосрочный</p>
+<p class="who">хозяйка Мейталь</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/bzn7svp7" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/bzn7svp7" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2035%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="v56bxkpq" data-st="Каценельсон" data-ag="a" data-pr="7500" data-m2="120" data-fl="10">
+<div class="top"><h2 class="addr">Каценельсон 45</h2><div class="price">7 500 ₪</div></div>
+<div class="facts"><span class="own a">Агентство</span><span class="f">4 комн.</span><span class="f">120 м²</span><span class="f">10 эт. из 26</span><span class="f lift">лифт</span></div>
+<p class="meta">Центр · Новая от застройщика · заезд сразу</p>
+<p class="feat">Новая башня: 110 м² + балкон 12 м²; светлая, тихая; ММД; парковка; долгосрочный</p>
+<p class="who">агентство «Илан-Дан», Илан Дан</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/v56bxkpq" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/v56bxkpq" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%9B%D7%A6%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%2045%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="ogyi330e" data-st="Анна Франк" data-ag="o" data-pr="7700" data-m2="113" data-fl="1">
+<div class="top"><h2 class="addr">Анна Франк 23</h2><div class="price">7 700 ₪</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">4 комн.</span><span class="f">113 м²</span><span class="f">1 эт. из 5</span><span class="f lift">лифт</span></div>
+<p class="meta">Юго-Восток · Хорошее · заезд 08.11</p>
+<p class="feat">Бутик-дом; светлая, тихая; родительский блок с санузлом; ММД; парковка</p>
+<p class="who">хозяин Зив</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/ogyi330e" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/ogyi330e" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%90%D7%A0%D7%94%20%D7%A4%D7%A8%D7%A0%D7%A7%2023%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<article class="card" data-t="f06o4f0y" data-st="Даниэль" data-ag="o" data-pr="999999" data-m2="75" data-fl="1">
+<div class="top"><h2 class="addr">Даниэль 91</h2><div class="price">цена ?</div></div>
+<div class="facts"><span class="own o">Хозяин</span><span class="f">3 комн.</span><span class="f">75 м²</span><span class="f">1 эт. из 5</span><span class="f nolift">без лифта</span></div>
+<p class="meta">Центр · Хорошее · заезд 12.11</p>
+<p class="feat">Светлая, проветриваемая, после ремонта</p><p class="flag">Цена не указана — спросить</p>
+<p class="who">хозяин Ицик</p>
+<a class="btn call alt" href="https://www.yad2.co.il/realestate/item/f06o4f0y" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Номер — на Yad2 <small>кнопка «<bdi>הצגת מספר טלפון</bdi>»</small></span></a>
+<div class="two"><a class="btn y2" href="https://www.yad2.co.il/realestate/item/f06o4f0y" target="_blank" rel="noopener">Открыть на Yad2</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=%D7%93%D7%A0%D7%99%D7%90%D7%9C%2091%20%D7%91%D7%AA%20%D7%99%D7%9D" target="_blank" rel="noopener">Карта</a></div>
+<div class="js st"><button type="button" data-v="called" aria-pressed="false">Звонили</button><button type="button" data-v="noans" aria-pressed="false">Не ответили</button><button type="button" data-v="view" aria-pressed="false">Смотрим</button><button type="button" data-v="no" aria-pressed="false">Отказ</button></div>
+<textarea class="js" placeholder="Заметка: что сказали, когда смотреть…" aria-label="Заметка"></textarea>
+<div class="when js"></div>
+</article>
+<p class="empty js" id="empty" hidden>Нет квартир с такими условиями</p>
+</main>
+<footer>
+<div class="js"><button id="copy" type="button">Скопировать отметки</button><button id="reset" type="button">Сбросить отметки</button> <span id="msg" role="status"></span></div>
+<p>Номера 073/055 — переадресация Yad2: работают, пока висит объявление. Где зелёная рамка вместо кнопки звонка, номер открывается на Yad2. Улицы «Арешет» и «Анна» взяты как ха-Решет (הרשת) и Анна Франк (אנה פרנק).</p>
+</footer>
+<script>
+{
+const R=document.documentElement;R.classList.remove('nojs');
+const S={called:'Звонили',noans:'Не ответили',view:'Смотрим',no:'Отказ'};
+const KEY='batyam-rent-v1',TK='batyam-theme';
+let M={};try{M=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){M={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
+const th=document.getElementById('theme');
+const setTheme=d=>{R.classList.toggle('dark',d);th.textContent=d?'День':'Ночь';try{localStorage.setItem(TK,d?'dark':'light')}catch(e){}};
+let dk=false;try{dk=localStorage.getItem(TK)==='dark'}catch(e){}
+setTheme(dk);th.addEventListener('click',()=>setTheme(!R.classList.contains('dark')));
+const list=document.getElementById('list');
+const cards=[...list.querySelectorAll('.card')];
+const stOf=t=>(M[t]&&M[t].s)||'none';
+let fS='all';
+function paint(c){
+  const m=M[c.dataset.t]||{};
+  c.querySelectorAll('.st button').forEach(b=>b.setAttribute('aria-pressed',m.s===b.dataset.v));
+  c.classList.toggle('is-no',m.s==='no');
+  c.querySelector('.when').textContent=m.d?'Отмечено '+m.d:'';
+  const ta=c.querySelector('textarea');if(document.activeElement!==ta)ta.value=m.n||'';
+}
+function chips(){
+  const c={all:cards.length,none:0};Object.keys(S).forEach(k=>c[k]=0);cards.forEach(x=>c[stOf(x.dataset.t)]++);
+  document.getElementById('stf').innerHTML=[['all','Все'],['none','Не звонили'],...Object.entries(S)].map(([k,l])=>`<button class="chip" type="button" data-f="${k}" aria-pressed="${fS===k}">${l}<b>${c[k]}</b></button>`).join('');
+}
+function apply(){
+  const st=document.getElementById('street').value,w=document.getElementById('who').value,so=document.getElementById('sort').value;
+  const sorted=[...cards].sort((a,b)=>so==='m2'?b.dataset.m2-a.dataset.m2:(a.dataset[so]-b.dataset[so]));
+  let n=0;
+  sorted.forEach(c=>{const ok=(st==='all'||c.dataset.st===st)&&(w==='all'||c.dataset.ag===w)&&(fS==='all'||stOf(c.dataset.t)===fS);c.hidden=!ok;if(ok)n++;list.insertBefore(c,document.getElementById('empty'))});
+  document.getElementById('empty').hidden=n>0;
+  document.getElementById('count').textContent='Показано '+n+' из '+cards.length;
+  chips();
+}
+cards.forEach(paint);
+document.getElementById('stf').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;fS=b.dataset.f;apply()});
+['street','who','sort'].forEach(id=>document.getElementById(id).addEventListener('change',apply));
+list.addEventListener('click',e=>{
+  const b=e.target.closest('.st button');if(!b)return;
+  const c=b.closest('.card'),t=c.dataset.t;M[t]=M[t]||{};
+  M[t].s=M[t].s===b.dataset.v?'none':b.dataset.v;
+  M[t].d=new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  save();paint(c);chips();
+});
+list.addEventListener('input',e=>{
+  if(e.target.tagName!=='TEXTAREA')return;
+  const t=e.target.closest('.card').dataset.t;M[t]=M[t]||{};M[t].n=e.target.value;save();
+});
+const msg=document.getElementById('msg');
+document.getElementById('copy').addEventListener('click',async()=>{
+  const txt=cards.filter(c=>{const m=M[c.dataset.t];return m&&((m.s&&m.s!=='none')||m.n)}).map(c=>{const m=M[c.dataset.t];return `${c.querySelector('.addr').textContent.trim()} (${c.querySelector('.price').textContent}) — ${S[m.s]||'без отметки'}${m.n?': '+m.n:''} https://www.yad2.co.il/realestate/item/${c.dataset.t}`}).join('\n')||'Отметок пока нет';
+  try{await navigator.clipboard.writeText(txt);msg.textContent='Скопировано'}catch(e){msg.textContent='Не удалось скопировать'}
+});
+let armed=false;const rb=document.getElementById('reset');
+rb.addEventListener('click',()=>{
+  if(!armed){armed=true;rb.textContent='Точно сбросить?';setTimeout(()=>{armed=false;rb.textContent='Сбросить отметки'},4000);return}
+  M={};save();armed=false;rb.textContent='Сбросить отметки';cards.forEach(paint);apply();
+});
+apply();
+}
+</script>
+</body>
+</html>
